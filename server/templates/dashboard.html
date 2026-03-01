@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Livora Canteen</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Outfit', sans-serif; 
+            background: radial-gradient(circle at top left, #eff6ff 0%, #f8fafc 100%);
+            min-height: 100vh;
+        }
+        .glass { 
+            background: rgba(255, 255, 255, 0.8); 
+            backdrop-filter: blur(12px); 
+            border: 1px solid rgba(59, 130, 246, 0.1); 
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .item-card {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: white;
+            border: 1px solid #e2e8f0;
+        }
+        .item-card:hover { 
+            transform: translateY(-5px); 
+            border-color: #3b82f6;
+            box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.15);
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <nav class="glass sticky top-0 z-50 px-6 py-4 mb-8 shadow-sm border-b border-blue-100">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-200">
+                    <span class="text-white font-black text-xl">L</span>
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-blue-700 to-blue-500 bg-clip-text text-transparent">Livora Canteen</h1>
+            </div>
+            <div class="flex bg-blue-50 p-1 rounded-2xl border border-blue-100">
+                <button onclick="showTab('store')" id="btn-store" class="px-6 py-2 rounded-xl font-bold transition-all duration-300 bg-white text-blue-600 shadow-sm">🛒 Store</button>
+                <button onclick="showTab('admin')" id="btn-admin" class="px-6 py-2 rounded-xl font-bold transition-all duration-300 text-slate-500 hover:text-blue-600">⚙️ Admin</button>
+            </div>
+        </div>
+    </nav>
+    
+    
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center mb-10 animate-bounce bg-blue-50 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow">
+            <p class="text-lg font-medium text-slate-700">Nothing beats a <span class="font-bold text-blue-600">freshly prepared meal</span> in our canteen!</p>
+        </div>
+        <section id="store" class="tab-content active">
+            <div class="grid lg:grid-cols-3 gap-10">
+                <div class="lg:col-span-2">
+                    <div class="mb-8">
+                        <h2 class="text-3xl font-extrabold text-slate-900">Digital Menu</h2>
+                        <p class="text-slate-500">Select items to add to your tray</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
+                        <div onclick="addToCart('Cookie', 500)" class="item-card p-5 rounded-2xl cursor-pointer text-center group">
+                            <div class="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:bg-blue-600 transition-colors">
+                                <span class="text-2xl">🍪</span>
+                            </div>
+                            <h3 class="font-bold text-slate-800">Cookie</h3>
+                            <p class="text-blue-600 font-black">500 RWF</p>
+                        </div>
+
+                        <div onclick="addToCart('Coffee', 1500)" class="item-card p-5 rounded-2xl cursor-pointer text-center group">
+                            <div class="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:bg-blue-600 transition-colors">
+                                <span class="text-2xl">☕</span>
+                            </div>
+                            <h3 class="font-bold text-slate-800">Coffee</h3>
+                            <p class="text-blue-600 font-black">1,500 RWF</p>
+                        </div>
+
+                        <div onclick="addToCart('Iced Tea', 800)" class="item-card p-5 rounded-2xl cursor-pointer text-center group">
+                            <div class="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:bg-blue-600 transition-colors">
+                                <span class="text-2xl">🍹</span>
+                            </div>
+                            <h3 class="font-bold text-slate-800">Iced Tea</h3>
+                            <p class="text-blue-600 font-black">800 RWF</p>
+                        </div>
+
+                        <div onclick="addToCart('Fresh Juice', 1200)" class="item-card p-5 rounded-2xl cursor-pointer text-center group">
+                            <div class="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:bg-blue-600 transition-colors">
+                                <span class="text-2xl">🍊</span>
+                            </div>
+                            <h3 class="font-bold text-slate-800">Fresh Juice</h3>
+                            <p class="text-blue-600 font-black">1,200 RWF</p>
+                        </div>
+
+                        <div onclick="addToCart('French Fries', 1500)" class="item-card p-5 rounded-2xl cursor-pointer text-center group">
+                            <div class="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:bg-blue-600 transition-colors">
+                                <span class="text-2xl">🍟</span>
+                            </div>
+                            <h3 class="font-bold text-slate-800">French Fries</h3>
+                            <p class="text-blue-600 font-black">1,500 RWF</p>
+                        </div>
+
+                        <div onclick="addToCart('Hot Dog', 2000)" class="item-card p-5 rounded-2xl cursor-pointer text-center group">
+                            <div class="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:bg-blue-600 transition-colors">
+                                <span class="text-2xl">🌭</span>
+                            </div>
+                            <h3 class="font-bold text-slate-800">Hot Dog</h3>
+                            <p class="text-blue-600 font-black">2,000 RWF</p>
+                        </div>
+
+                        <div onclick="addToCart('Chicken Wrap', 3000)" class="item-card p-5 rounded-2xl cursor-pointer text-center group">
+                            <div class="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:bg-blue-600 transition-colors">
+                                <span class="text-2xl">🌯</span>
+                            </div>
+                            <h3 class="font-bold text-slate-800">Chicken Wrap</h3>
+                            <p class="text-blue-600 font-black">3,000 RWF</p>
+                        </div>
+
+                        <div onclick="addToCart('Pasta Bowl', 4500)" class="item-card p-5 rounded-2xl cursor-pointer text-center group">
+                            <div class="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:bg-blue-600 transition-colors">
+                                <span class="text-2xl">🍝</span>
+                            </div>
+                            <h3 class="font-bold text-slate-800">Pasta Bowl</h3>
+                            <p class="text-blue-600 font-black">4,500 RWF</p>
+                        </div>
+
+                        <div onclick="addToCart('Cupcake', 1000)" class="item-card p-5 rounded-2xl cursor-pointer text-center group">
+                            <div class="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:bg-blue-600 transition-colors">
+                                <span class="text-2xl">🧁</span>
+                            </div>
+                            <h3 class="font-bold text-slate-800">Cupcake</h3>
+                            <p class="text-blue-600 font-black">1,000 RWF</p>
+                        </div>
+
+                        <div onclick="addToCart('Doughnut', 600)" class="item-card p-5 rounded-2xl cursor-pointer text-center group">
+                            <div class="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:bg-blue-600 transition-colors">
+                                <span class="text-2xl">🍩</span>
+                            </div>
+                            <h3 class="font-bold text-slate-800">Doughnut</h3>
+                            <p class="text-blue-600 font-black">600 RWF</p>
+                        </div>
+
+                        <div onclick="addToCart('Pizza Slice', 2500)" class="item-card p-5 rounded-2xl cursor-pointer text-center group">
+                            <div class="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:bg-blue-600 transition-colors">
+                                <span class="text-2xl">🍕</span>
+                            </div>
+                            <h3 class="font-bold text-slate-800">Pizza</h3>
+                            <p class="text-blue-600 font-black">2,500 RWF</p>
+                        </div>
+
+                        <div onclick="addToCart('Samosa', 800)" class="item-card p-5 rounded-2xl cursor-pointer text-center group">
+                            <div class="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:bg-blue-600 transition-colors">
+                                <span class="text-2xl">🥟</span>
+                            </div>
+                            <h3 class="font-bold text-slate-800">Samosa</h3>
+                            <p class="text-blue-600 font-black">800 RWF</p>
+                        </div>
+
+                        <div onclick="addToCart('Burger', 3500)" class="item-card p-5 rounded-2xl cursor-pointer text-center group">
+                            <div class="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:bg-blue-600 transition-colors">
+                                <span class="text-2xl">🍔</span>
+                            </div>
+                            <h3 class="font-bold text-slate-800">Burger</h3>
+                            <p class="text-blue-600 font-black">3,500 RWF</p>
+                        </div>
+
+                        <div onclick="addToCart('Ice Cream', 1200)" class="item-card p-5 rounded-2xl cursor-pointer text-center group">
+                            <div class="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:bg-blue-600 transition-colors">
+                                <span class="text-2xl">🍦</span>
+                            </div>
+                            <h3 class="font-bold text-slate-800">Ice Cream</h3>
+                            <p class="text-blue-600 font-black">1,200 RWF</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass rounded-3xl p-8 shadow-xl shadow-blue-900/5 h-fit sticky top-28 border border-white">
+                    <h2 class="text-2xl font-bold mb-6 text-slate-900">Current Tray</h2>
+                    <div id="cart-list" class="space-y-3 mb-8 min-h-[100px]">
+                        <p class="text-slate-400 text-center py-10 italic">Empty tray</p>
+                    </div>
+                    
+                    <div class="space-y-4 pt-6 border-t border-slate-100">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-500 font-medium">Subtotal</span>
+                            <span class="text-2xl font-black text-blue-600"><span id="total-val">0</span> RWF</span>
+                        </div>
+                        <button onclick="startCheckout()" class="w-full bg-blue-600 text-white py-5 rounded-2xl font-black text-lg shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all active:scale-95">
+                            Pay with Card
+                        </button>
+                        <button onclick="clearCart()" class="w-full text-slate-400 font-bold text-sm hover:text-red-500 transition-colors">Clear Tray</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="admin" class="tab-content">
+            <div class="grid lg:grid-cols-2 gap-10">
+                <div class="glass p-10 rounded-3xl shadow-xl border border-white">
+                    <h2 class="text-3xl font-extrabold mb-8 text-blue-700">Card Refill</h2>
+                    <div class="space-y-8">
+                        <div class="relative">
+                            <label class="text-xs font-black uppercase tracking-widest text-blue-500 absolute -top-2 left-4 bg-white px-2">Terminal Input</label>
+                            <input type="text" id="admin-uid" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-5 font-mono text-blue-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none" placeholder="Scanning...">
+                        </div>
+                        <div class="relative">
+                            <label class="text-xs font-black uppercase tracking-widest text-blue-500 absolute -top-2 left-4 bg-white px-2">Deposit Amount</label>
+                            <input type="number" id="admin-amount" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-5 text-2xl font-bold text-slate-900 focus:border-blue-500 outline-none" placeholder="0.00">
+                        </div>
+                        <button onclick="adminTopup()" class="w-full bg-blue-600 text-white py-5 rounded-2xl font-black text-xl shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all">
+                            Process Deposit
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-blue-600 p-8 rounded-3xl text-white shadow-xl shadow-blue-200">
+                        <h3 class="font-bold text-xl mb-2 opacity-90">Live Monitor</h3>
+                        <div id="latest-scan" class="text-white font-semibold">Ready for scan...</div>
+                    </div>
+                    <div class="glass p-8 rounded-3xl border border-white">
+                        <h3 class="font-black text-slate-400 uppercase text-xs tracking-widest mb-4">Activity Log</h3>
+                        <div id="tap-history" class="space-y-3 font-medium text-slate-600"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="pay-modal" class="fixed inset-0 bg-blue-900/20 backdrop-blur-md hidden flex items-center justify-center z-[100]">
+        <div class="glass p-12 rounded-[3rem] shadow-2xl border-white text-center max-w-sm w-full">
+            <div class="w-24 h-24 bg-blue-600 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-xl shadow-blue-200">
+                <span class="text-5xl animate-pulse">💳</span>
+            </div>
+            <h2 class="text-3xl font-black mb-2 text-slate-900">Tap Card</h2>
+            <p class="text-slate-500 mb-8 font-medium">Payment: <span id="modal-total" class="text-blue-600 font-black">0</span> RWF</p>
+            <button onclick="closeModal()" class="bg-slate-100 px-8 py-3 rounded-xl font-bold text-slate-400 hover:bg-red-50 hover:text-red-500 transition-all">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        const socket = io();
+        let cart = [];
+        let total = 0;
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            
+            const btnStore = document.getElementById('btn-store');
+            const btnAdmin = document.getElementById('btn-admin');
+            
+            [btnStore, btnAdmin].forEach(btn => {
+                btn.classList.remove('bg-white', 'text-blue-600', 'shadow-sm');
+                btn.classList.add('text-slate-500');
+            });
+
+            const activeBtn = document.getElementById('btn-' + tabName);
+            activeBtn.classList.add('bg-white', 'text-blue-600', 'shadow-sm');
+            activeBtn.classList.remove('text-slate-500');
+        }
+
+        function addToCart(name, price) {
+            cart.push({name, price});
+            updateCartUI();
+        }
+
+        function clearCart() {
+            cart = [];
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const list = document.getElementById('cart-list');
+            total = cart.reduce((sum, item) => sum + item.price, 0);
+            document.getElementById('total-val').innerText = total.toLocaleString();
+
+            if (cart.length === 0) {
+                list.innerHTML = `<p class="text-slate-400 text-center py-10 italic">Empty tray</p>`;
+                return;
+            }
+
+            list.innerHTML = cart.map(item => `
+                <div class="flex justify-between items-center bg-white p-4 rounded-2xl border border-blue-50 shadow-sm">
+                    <span class="font-bold text-slate-700 text-sm">${item.name}</span>
+                    <span class="font-black text-blue-600 text-sm">${item.price} RWF</span>
+                </div>
+            `).join('');
+        }
+
+        async function startCheckout() {
+            if (total === 0) return;
+            document.getElementById('modal-total').innerText = total.toLocaleString();
+            document.getElementById('pay-modal').classList.remove('hidden');
+            await fetch('/api/checkout', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ amount: total })
+            });
+        }
+
+        function closeModal() { document.getElementById('pay-modal').classList.add('hidden'); }
+
+        async function adminTopup() {
+            const uid = document.getElementById('admin-uid').value;
+            const amount = document.getElementById('admin-amount').value;
+            if(!uid || !amount) return;
+            await fetch('/api/topup', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ uid, amount: parseInt(amount) })
+            });
+            alert("Funds Processed! 💸");
+            document.getElementById('admin-amount').value = "";
+        }
+
+        socket.on('card_tapped', (data) => {
+            document.getElementById('admin-uid').value = data.uid;
+            document.getElementById('latest-scan').innerHTML = `<div class='text-sm opacity-80'>Card ID</div><div class='text-lg font-bold'>${data.uid}</div><div class='mt-2 text-sm opacity-80'>Account Balance</div><div class='text-2xl font-black'>${data.balance} RWF</div>`;
+            const history = document.getElementById('tap-history');
+            history.insertAdjacentHTML('afterbegin', `<div class="p-3 bg-white rounded-xl border border-blue-50 text-sm">ID: ${data.uid} scanned</div>`);
+        });
+
+        socket.on('checkout_result', (data) => {
+            closeModal();
+            if(data.status === 'success') {
+                alert("Payment Successful! ✅");
+                clearCart();
+            } else {
+                alert("Insufficient Balance! ❌");
+            }
+        });
+    </script>
+</body>
+</html>

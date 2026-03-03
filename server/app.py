@@ -24,7 +24,7 @@ init_db()
 
 # --- MQTT SETUP ---
 MQTT_BROKER = "157.173.101.159"
-TEAM_ID = "livora27"
+TEAM_ID = "prisca"
 TOPIC_STATUS = f"rfid/{TEAM_ID}/card/status"
 TOPIC_TOPUP = f"rfid/{TEAM_ID}/card/topup"
 TOPIC_BALANCE = f"rfid/{TEAM_ID}/card/balance"
